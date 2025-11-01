@@ -1,0 +1,42 @@
+{% extends "layout.html" %}
+{% block content %}
+<h1>🌟 Top Rated Movies by Genre</h1>
+
+<form method="POST" action="/genres" class="form-box">
+  <select name="genre" required>
+    <option value="" disabled {% if not selected_genre %}selected{% endif %}>-- Select a Genre --</option>
+    {% for genre in genres %}
+      <option value="{{ genre }}" {% if genre == selected_genre %}selected{% endif %}>
+        {{ genre }}
+      </option>
+    {% endfor %}
+  </select>
+  <button type="submit">Show Movies</button>
+</form>
+
+{% if movies %}
+<h2>Top 10 Movies in '{{ selected_genre }}'</h2>
+<div class="movie-grid">
+  {% for movie in movies %}
+  <div class="movie-card">
+    <div class="movie-card-poster">
+        {% if movie.poster %}
+          <img src="{{ movie.poster }}" alt="Poster for {{ movie.title }}">
+        {% else %}
+          <div class="poster-placeholder">
+            <span>No Image</span>
+          </div>
+        {% endif %}
+    </div>
+    <div class="movie-card-content">
+      <h3>{{ movie.title }}</h3>
+      <p>⭐ Average Rating: {{ "%.2f"|format(movie.avg_rating) }}</p>
+      <p>🗳️ Total Votes: {{ movie.rating_count }}</p>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% elif selected_genre %}
+<p class="warning">⚠️ Not enough movies with sufficient ratings found for '{{ selected_genre }}'.</p>
+{% endif %}
+{% endblock %}

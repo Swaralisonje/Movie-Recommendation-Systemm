@@ -1,0 +1,62 @@
+{% extends "layout.html" %}
+{% block content %}
+<h1>🎯 Personalized Recommendations</h1>
+<p class="page-description">
+  Get personalized movie suggestions based on your user history and filter them by your favorite genres.
+</p>
+
+<div class="form-container">
+  <form method="POST" action="/recommendations">
+
+    <div class="form-section">
+      <label for="userId" class="form-label">Step 1: Enter Your User ID</label>
+      <input type="number" id="userId" name="userId" class="form-input" placeholder="e.g., 1 to 610" value="{{ user_id if user_id }}" required>
+    </div>
+
+    <div class="form-section">
+      <label class="form-label">Step 2: Filter by Genres (Optional)</label>
+      <div class="genre-checkbox-container">
+        {% for genre in genres %}
+        <div class="checkbox-item">
+          <input type="checkbox" name="genre" value="{{ genre }}" id="genre-{{ genre }}"
+                 {% if genre in selected_genres %}checked{% endif %}>
+          <label for="genre-{{ genre }}">{{ genre }}</label>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <button type="submit" class="submit-full-width">✨ Show My Recommendations ✨</button>
+  </form>
+</div>
+
+{% if recs %}
+  <h2>Results for User {{ user_id }}</h2>
+  {% if selected_genres %}
+    <p class="page-description">Filtered by: {{ selected_genres|join(', ') }}</p>
+  {% endif %}
+
+  <div class="movie-grid">
+    {% for rec in recs %}
+    <div class="movie-card">
+      <div class="movie-card-poster">
+          {% if rec.poster %}
+            <img src="{{ rec.poster }}" alt="Poster for {{ rec.title }}">
+          {% else %}
+            <div class="poster-placeholder">
+              <span>No Image</span>
+            </div>
+          {% endif %}
+      </div>
+      <div class="movie-card-content">
+        <h3>{{ rec.title }}</h3>
+        <p>Predicted ⭐ {{ "%.2f"|format(rec.rating) }}</p>
+        <p class="movie-card-genres">{{ rec.genres }}</p>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+{% elif user_id %}
+  <p class="warning">⚠️ No recommendations found for User {{ user_id }} with the selected filters. Please try again.</p>
+{% endif %}
+{% endblock %}

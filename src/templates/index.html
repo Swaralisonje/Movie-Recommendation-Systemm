@@ -1,0 +1,77 @@
+{% extends "layout.html" %}
+{% block content %}
+<h1>🎬 Top 10 Most Rated Movies</h1>
+
+<div class="home-container">
+
+  <div class="top-movies-list">
+    <div class="movie-grid">
+      {% for movie in movies %}
+      <div class="movie-card">
+        <div class="movie-card-poster">
+            {% if movie.poster %}
+              <img src="{{ movie.poster }}" alt="Poster for {{ movie.title }}">
+            {% else %}
+              <div class="poster-placeholder">
+                <span>No Image</span>
+              </div>
+            {% endif %}
+        </div>
+        <div class="movie-card-content">
+          <h3>{{ movie.title }}</h3>
+          <p>⭐ Ratings: {{ movie.rating_count }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    </div>
+
+  <div class="chart-container-home">
+    <h2>📊 Ratings Distribution</h2>
+    <canvas id="ratingsChart"></canvas>
+  </div>
+
+</div>
+
+<script>
+// Chart.js script remains the same...
+const ctx = document.getElementById('ratingsChart');
+new Chart(ctx, {
+    type: 'pie',
+    data: {
+        labels: {{ movies | map(attribute='title') | list | safe }},
+        datasets: [{
+            label: ' Ratings Count',
+            data: {{ movies | map(attribute='rating_count') | list | safe }},
+            backgroundColor: [
+                'rgba(255, 99, 132, 0.8)','rgba(54, 162, 235, 0.8)','rgba(255, 206, 86, 0.8)','rgba(75, 192, 192, 0.8)','rgba(153, 102, 255, 0.8)','rgba(255, 159, 64, 0.8)','rgba(199, 199, 199, 0.8)','rgba(83, 102, 255, 0.8)','rgba(40, 159, 64, 0.8)','rgba(210, 99, 132, 0.8)'
+            ],
+            borderColor: [
+                'rgba(255, 99, 132, 1)','rgba(54, 162, 235, 1)','rgba(255, 206, 86, 1)','rgba(75, 192, 192, 1)','rgba(153, 102, 255, 1)','rgba(255, 159, 64, 1)','rgba(199, 199, 199, 1)','rgba(83, 102, 255, 1)','rgba(40, 159, 64, 1)','rgba(210, 99, 132, 1)'
+            ],
+            borderWidth: 2,
+            hoverOffset: 15
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { display: false },
+            title: {
+                display: true,
+                text: 'Proportion of Ratings Among Top Movies',
+                color: '#FFFFFF',
+                padding: { bottom: 20 },
+                font: { size: 18, family: "'Poppins', sans-serif" }
+            },
+            tooltip: {
+                bodyFont: { size: 14, family: "'Poppins', sans-serif" },
+                titleFont: { size: 16, family: "'Poppins', sans-serif" },
+                boxPadding: 8
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

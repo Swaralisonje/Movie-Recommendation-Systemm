@@ -1,0 +1,80 @@
+{% extends "layout.html" %}
+{% block content %}
+<h1>📅 Movie Timeline</h1>
+<p class="page-description">
+  Discover the highest-rated movies based on when they were released or when users rated them.
+</p>
+<div class="form-container">
+  <h2>Top Movies by Release Year</h2>
+  <form method="POST" action="/timeline" class="form-box timeline-form">
+    <input type="hidden" name="filter_type" value="release_year">
+    <select name="release_year" required>
+        <option value="" disabled {% if not form_data.release_year %}selected{% endif %}>Select Release Year</option>
+        {% for year in release_years %}
+          <option value="{{ year }}" {% if form_data.release_year == year|string %}selected{% endif %}>{{ year }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit">Find Movies</button>
+  </form>
+</div>
+<div class="form-container">
+    <h2>Top Movies by Rating Year</h2>
+    <form method="POST" action="/timeline" class="form-box timeline-form">
+      <input type="hidden" name="filter_type" value="rating_year">
+      <select name="rating_year" required>
+          <option value="" disabled {% if not form_data.rating_year %}selected{% endif %}>Select Rating Year</option>
+          {% for year in rating_years %}
+            <option value="{{ year }}" {% if form_data.rating_year == year|string %}selected{% endif %}>{{ year }}</option>
+          {% endfor %}
+      </select>
+      <button type="submit">Find Movies</button>
+    </form>
+</div>
+<div class="form-container">
+  <h2>Top Movies by Rating Month</h2>
+  <form method="POST" action="/timeline" class="form-box timeline-form">
+    <input type="hidden" name="filter_type" value="rating_month">
+    <select name="rating_month_val" required class="month-select">
+        <option value="" disabled {% if not form_data.rating_month_val %}selected{% endif %}>Select Month</option>
+        {% for i in range(1, 13) %}
+            <option value="{{ i }}" {% if form_data.rating_month_val == i|string %}selected{% endif %}>
+              {{ i | month_name }}
+            </option>
+        {% endfor %}
+    </select>
+    <select name="rating_month_year" required>
+        <option value="" disabled {% if not form_data.rating_month_year %}selected{% endif %}>Select Year</option>
+        {% for year in rating_years %}
+            <option value="{{ year }}" {% if form_data.rating_month_year == year|string %}selected{% endif %}>{{ year }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit">Find Movies</button>
+  </form>
+</div>
+
+{% if movies %}
+  <h2>{{ query_title }}</h2>
+  <div class="movie-grid">
+    {% for movie in movies %}
+    <div class="movie-card">
+      <div class="movie-card-poster">
+          {% if movie.poster %}
+            <img src="{{ movie.poster }}" alt="Poster for {{ movie.title }}">
+          {% else %}
+            <div class="poster-placeholder">
+              <span>No Image</span>
+            </div>
+          {% endif %}
+      </div>
+      <div class="movie-card-content">
+        <h3>{{ movie.title }}</h3>
+        <p>⭐ Average Rating: {{ "%.2f"|format(movie.avg_rating) }}</p>
+        <p>🗳️ Votes: {{ movie.rating_count }}</p>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% elif request.method == 'POST' %}
+  <p class="warning">⚠️ No movies with enough ratings found for the selected criteria.</p>
+{% endif %}
+{% endblock %}
